@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b55">
+<meta name="description" content="ドイツ語単語を覚えるための学習アプリ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Deutsch Vokabeln</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#18352d;background:#f3f7f5}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
+header{padding:22px 4px 12px}h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#61766e;font-size:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 0 14px}nav button{white-space:nowrap;border:1px solid #cbd9d2;background:white;border-radius:20px;padding:10px 14px;color:#245244}nav button.active{background:#176b55;color:white;border-color:#176b55}
+main{background:white;border:1px solid #dce7e1;border-radius:18px;padding:17px;box-shadow:0 3px 12px #153b2b0b}
+h2{font-size:19px;margin:0 0 14px}.muted{color:#71847c;font-size:13px}.bigword{font-size:34px;font-weight:750;text-align:center;margin:20px 0 6px}.pron{text-align:center;color:#64786f}.meaning{text-align:center;font-size:21px;margin:10px 0}
+.tag{display:inline-block;background:#e9f3ee;color:#176b55;padding:4px 9px;border-radius:12px;font-size:12px;margin:3px}
+button,input,textarea,select{font:inherit}button.primary{background:#176b55;color:white;border:0;border-radius:12px;padding:12px 16px;font-weight:650}button.secondary{background:#edf4f0;color:#205544;border:1px solid #d5e3dc;border-radius:12px;padding:11px 14px}button.danger{background:#fff0ee;color:#a33b31;border:1px solid #f1d1cc;border-radius:12px;padding:10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:16px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:#50675e;font-weight:650}input,textarea,select{width:100%;border:1px solid #cad8d1;border-radius:10px;padding:11px;background:#fff;color:#18352d}textarea{min-height:110px;resize:vertical}
+.wordrow{padding:12px 2px;border-bottom:1px solid #edf1ee;display:flex;justify-content:space-between;gap:12px}.wordrow:last-child{border:0}.wordrow strong{display:block}.wordrow small{color:#708279}
+.answer{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d5e1da;border-radius:12px;padding:13px;margin:8px 0}.answer:active{background:#edf6f1}.notice{padding:10px 12px;border-radius:10px;background:#f0f6f2;color:#48675a;font-size:13px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#f1f6f3;padding:13px;border-radius:12px}.stat b{font-size:22px;display:block}
+.hidden{display:none!important}.small{font-size:12px}.spacer{height:8px}
+</style>
+</head>
+<body>
+<header><h1>🇩🇪 Deutsch Vokabeln</h1><p>ドイツ語単語帳・クイズ・復習</p></header>
+<nav id="nav">
+<button data-tab="study" class="active">単語カード</button><button data-tab="quiz">クイズ</button><button data-tab="list">単語一覧</button><button data-tab="add">単語追加</button><button data-tab="backup">取込・保存</button>
+</nav>
+<main id="app"></main>
+<script>
+const seed=[
+{de:"lernen",ja:"学ぶ、勉強する",pos:"動詞",pron:"レルネン",example:"Ich lerne Deutsch.",exja:"私はドイツ語を勉強します。",related:"der Lernende（学習者）"},
+{de:"kaufen",ja:"買う",pos:"動詞",pron:"カウフェン",example:"Ich kaufe ein Buch.",exja:"私は本を買います。",related:"der Käufer（買い手）"},
+{de:"feiern",ja:"祝う、パーティーをする",pos:"動詞",pron:"ファイアーン",example:"Wir feiern heute.",exja:"私たちは今日お祝いをします。",related:"die Feier（お祝い）"},
+{de:"essen",ja:"食べる",pos:"動詞",pron:"エッセン",example:"Ich esse Brot.",exja:"私はパンを食べます。",related:"das Essen（食事）"},
+{de:"das Geschenk",ja:"贈り物、プレゼント",pos:"名詞・中性",gender:"中性（das）",pron:"ゲシェンク",example:"Das Geschenk ist schön.",exja:"そのプレゼントはすてきです。",related:"schenken（贈る）"},
+{de:"die Kleidung",ja:"衣服、服装",pos:"名詞・女性",gender:"女性（die）",pron:"クライドゥング",example:"Die Kleidung ist teuer.",exja:"その服は高いです。",related:"das Kleid（ワンピース）"},
+{de:"die Mütze",ja:"帽子（ニット帽など）",pos:"名詞・女性",gender:"女性（die）",pron:"ミュッツェ",example:"Ich trage eine Mütze.",exja:"私は帽子をかぶっています。",related:"tragen（身につける）"},
+{de:"das Hemd",ja:"シャツ",pos:"名詞・中性",gender:"中性（das）",pron:"ヘムト",example:"Das Hemd ist weiß.",exja:"そのシャツは白いです。",related:"die Bluse（ブラウス）"},
+{de:"fahren",ja:"乗り物で行く、運転する",pos:"動詞",pron:"ファーレン",example:"Ich fahre nach Berlin.",exja:"私はベルリンへ行きます。",related:"die Fahrt（移動・乗車）"},
+{de:"besuchen",ja:"訪問する、訪れる",pos:"動詞",pron:"ベズーヘン",example:"Ich besuche meinen Freund.",exja:"私は友達を訪ねます。",related:"der Besuch（訪問）"},
+{de:"spielen",ja:"遊ぶ、演奏する、プレーする",pos:"動詞",pron:"シュピーレン",example:"Wir spielen Fußball.",exja:"私たちはサッカーをします。",related:"das Spiel（試合・遊び）"},
+{de:"der Freund",ja:"友達、男友達",pos:"名詞・男性",gender:"男性（der）",pron:"フロイント",example:"Mein Freund ist nett.",exja:"私の友達は親切です。",related:"die Freundin（女友達）"},
+{de:"der Großvater",ja:"祖父、おじいさん",pos:"名詞・男性",gender:"男性（der）",pron:"グロースファーター",example:"Mein Großvater wohnt hier.",exja:"私の祖父はここに住んでいます。",related:"der Opa（おじいちゃん）"},
+{de:"der Monat",ja:"月",pos:"名詞・男性",gender:"男性（der）",pron:"モーナート",example:"Ein Jahr hat zwölf Monate.",exja:"1年は12か月あります。",related:"monatlich（月ごとの）"},
+{de:"der Herbst",ja:"秋",pos:"名詞・男性",gender:"男性（der）",pron:"ヘルプスト",example:"Ich mag den Herbst.",exja:"私は秋が好きです。",related:"herbstlich（秋の）"},
+{de:"das Wetter",ja:"天気",pos:"名詞・中性",gender:"中性（das）",pron:"ヴェッター",example:"Das Wetter ist schön.",exja:"天気がよいです。",related:"die Wettervorhersage（天気予報）"},
+{de:"können",ja:"〜できる",pos:"助動詞",pron:"ケネン",example:"Ich kann schwimmen.",exja:"私は泳げます。",related:"konnte（できた・過去形）"},
+{de:"wohnen",ja:"住む",pos:"動詞",pron:"ヴォーネン",example:"Ich wohne in Japan.",exja:"私は日本に住んでいます。",related:"die Wohnung（住居）"},
+{de:"sprechen",ja:"話す",pos:"動詞",pron:"シュプレッヒェン",example:"Ich spreche Japanisch.",exja:"私は日本語を話します。",related:"das Gespräch（会話）"},
+{de:"der Schnee",ja:"雪",pos:"名詞・男性",gender:"男性（der）",pron:"シュネー",example:"Der Schnee ist weiß.",exja:"雪は白いです。",related:"schneien（雪が降る）"},
+{de:"irgendwohin",ja:"どこかへ",pos:"副詞",pron:"イアゲントヴォーヒン",example:"Ich möchte irgendwohin fahren.",exja:"私はどこかへ行きたいです。",related:"irgendwo（どこかで）"},
+{de:"natürlich",ja:"もちろん、自然な",pos:"副詞・形容詞",pron:"ナトューアリヒ",example:"Natürlich komme ich.",exja:"もちろん行きます。",related:"die Natur（自然）"},
+{de:"der Vormittag",ja:"午前",pos:"名詞・男性",gender:"男性（der）",pron:"フォアミターク",example:"Am Vormittag lerne ich.",exja:"午前中に私は勉強します。",related:"der Nachmittag（午後）"},
+{de:"die Hose",ja:"ズボン",pos:"名詞・女性",gender:"女性（die）",pron:"ホーゼ",example:"Die Hose ist neu.",exja:"そのズボンは新しいです。",related:"die Jeans（ジーンズ）"},
+{de:"die Jacke",ja:"上着、ジャケット",pos:"名詞・女性",gender:"女性（die）",pron:"ヤッケ",example:"Ich brauche eine Jacke.",exja:"私は上着が必要です。",related:"die Winterjacke（冬用ジャケット）"},
+{de:"der Lehrer",ja:"先生（男性）",pos:"名詞・男性",gender:"男性（der）",pron:"レーラー",example:"Der Lehrer erklärt die Grammatik.",exja:"先生は文法を説明します。",related:"die Lehrerin（女性の先生）"},
+{de:"die Schule",ja:"学校",pos:"名詞・女性",gender:"女性（die）",pron:"シューレ",example:"Die Schule beginnt um acht.",exja:"学校は8時に始まります。",related:"der Schüler（生徒）"},
+{de:"das Fahrrad",ja:"自転車",pos:"名詞・中性",gender:"中性（das）",pron:"ファールラート",example:"Ich fahre mit dem Fahrrad.",exja:"私は自転車で行きます。",related:"Rad fahren（自転車に乗る）"}
+];
+let words=JSON.parse(localStorage.getItem("de_words")||"null")||seed;
+let idx=0,quizItems=[],qi=0,score=0,quizDir="de-ja";
+function save(){localStorage.setItem("de_words",JSON.stringify(words))}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function tab(name){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));render(name)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function render(t="study"){
+const a=document.getElementById("app");
+if(t==="study"){if(!words.length){a.innerHTML="単語がありません。";return}idx=(idx+words.length)%words.length;let w=words[idx];a.innerHTML=`<h2>単語カード <span class="muted">${idx+1} / ${words.length}</span></h2><div class="bigword">${esc(w.de)}</div><div class="pron">${esc(w.pron||"発音未登録")}</div><div class="meaning">${esc(w.ja)}</div><div style="text-align:center">${w.gender?`<span class="tag">${esc(w.gender)}</span>`:""}<span class="tag">${esc(w.pos||"品詞未登録")}</span></div><div class="notice"><b>例文：</b>${esc(w.example||"未登録")}<br>${esc(w.exja||"")}<br><br><b>関連語：</b>${esc(w.related||"未登録")}</div><div class="actions"><button class="secondary" onclick="idx=(idx-1+words.length)%words.length;render()">前へ</button><button class="primary" onclick="idx=(idx+1)%words.length;render()">次の単語</button></div><p class="muted" style="text-align:center">単語はこの端末のブラウザに保存されます。</p>`}
+if(t==="list"){a.innerHTML=`<h2>単語一覧（${words.length}語）</h2><div class="field"><input id="search" placeholder="ドイツ語・日本語で検索" oninput="filterWords()"></div><div id="wordlist">${wordRows(words)}</div>`}
+if(t==="add"){a.innerHTML=`<h2>単語を追加</h2><div class="field"><label>ドイツ語 *</label><input id="de" placeholder="例：der Apfel"></div><div class="field"><label>日本語の意味 *</label><input id="ja" placeholder="例：りんご"></div><div class="field"><label>品詞</label><input id="pos" placeholder="例：名詞・男性"></div><div class="field"><label>性・定冠詞</label><select id="gender"><option value="">該当なし／未設定</option><option>男性（der）</option><option>女性（die）</option><option>中性（das）</option></select></div><div class="field"><label>発音（カタカナ）</label><input id="pron"></div><div class="field"><label>例文（ドイツ語）</label><input id="example"></div><div class="field"><label>例文の日本語訳</label><input id="exja"></div><div class="field"><label>関連語</label><input id="related"></div><button class="primary" onclick="addWord()">追加する</button><div id="msg"></div>`}
+if(t==="quiz"){a.innerHTML=`<h2>単語クイズ</h2><p class="muted">出題方向を選び、4択に答えましょう。</p><div class="actions"><button class="secondary" onclick="startQuiz('de-ja')">独語 → 日本語</button><button class="secondary" onclick="startQuiz('ja-de')">日本語 → 独語</button></div><div id="quizarea" class="spacer"></div>`}
+if(t==="backup"){a.innerHTML=`<h2>一括取込・バックアップ</h2><div class="notice">1行に1単語。形式：ドイツ語｜日本語｜品詞｜性・定冠詞｜発音｜例文｜例文訳｜関連語<br>例：der Apfel｜りんご｜名詞｜男性（der）｜アプフェル｜Der Apfel ist rot.｜りんごは赤いです。｜der Apfelbaum</div><div class="field"><label>単語データを貼り付け</label><textarea id="bulk" placeholder="lernen｜学ぶ｜動詞..."></textarea></div><button class="primary" onclick="importWords()">一括取り込み</button><div id="importmsg"></div><hr style="border:0;border-top:1px solid #e5eee9;margin:18px 0"><div class="actions"><button class="secondary" onclick="exportWords()">バックアップを書き出す</button><button class="secondary" onclick="document.getElementById('file').click()">JSONから復元</button><input id="file" class="hidden" type="file" accept=".json,application/json" onchange="restoreWords(event)"></div><p class="muted">端末のブラウザデータを消すと単語も消える場合があります。定期的にバックアップしてください。</p>`}
+}
+function wordRows(arr){return arr.map(w=>`<div class="wordrow"><div><strong>${esc(w.de)}</strong><small>${esc(w.ja)} ${w.gender?"・"+esc(w.gender):""}</small></div><span class="muted">${esc(w.pos||"")}</span></div>`).join("")}
+function filterWords(){let q=document.getElementById("search").value.toLowerCase();document.getElementById("wordlist").innerHTML=wordRows(words.filter(w=>(w.de+w.ja).toLowerCase().includes(q)))}
+function addWord(){let de=document.getElementById("de").value.trim(),ja=document.getElementById("ja").value.trim();if(!de||!ja){document.getElementById("msg").textContent="ドイツ語と意味を入力してください。";return}words.push({de,ja,pos:document.getElementById("pos").value,gender:document.getElementById("gender").value,pron:document.getElementById("pron").value,example:document.getElementById("example").value,exja:document.getElementById("exja").value,related:document.getElementById("related").value});save();document.getElementById("msg").textContent="追加しました！";document.querySelectorAll("#app input").forEach(x=>x.value="")}
+function startQuiz(dir){quizDir=dir;quizItems=[...words].sort(()=>Math.random()-.5).slice(0,Math.min(10,words.length));qi=0;score=0;showQuestion()}
+function showQuestion(){let q=document.getElementById("quizarea");if(qi>=quizItems.length){q.innerHTML=`<div class="stat"><b>${score} / ${quizItems.length}</b>正解</div><button class="primary" onclick="startQuiz(quizDir)">もう一度</button>`;return}let w=quizItems[qi],correct=quizDir==="de-ja"?w.ja:w.de;let pool=words.filter(x=>x!==w).sort(()=>Math.random()-.5).slice(0,3).map(x=>quizDir==="de-ja"?x.ja:x.de);let opts=[correct,...pool].sort(()=>Math.random()-.5);q.innerHTML=`<p class="muted">${qi+1} / ${quizItems.length}問</p><div class="bigword">${esc(quizDir==="de-ja"?w.de:w.ja)}</div>${opts.map(o=>`<button class="answer" onclick="answer('${encodeURIComponent(o)}','${encodeURIComponent(correct)}')">${esc(o)}</button>`).join("")}<div id="feedback"></div>`}
+function answer(v,c){let ok=decodeURIComponent(v)===decodeURIComponent(c);if(ok)score++;document.querySelectorAll(".answer").forEach(b=>b.disabled=true);document.getElementById("feedback").innerHTML=`<div class="notice">${ok?"正解！":"正解："+esc(decodeURIComponent(c))}</div><button class="primary" onclick="qi++;showQuestion()">次へ</button>`}
+function importWords(){let lines=document.getElementById("bulk").value.split(/\r?\n/).filter(x=>x.trim());let count=0;for(let line of lines){let p=line.split(/[|｜]/).map(x=>x.trim());if(p.length<2)continue;words.push({de:p[0],ja:p[1],pos:p[2]||"",gender:p[3]||"",pron:p[4]||"",example:p[5]||"",exja:p[6]||"",related:p[7]||""});count++}save();document.getElementById("importmsg").textContent=`${count}語を取り込みました。現在${words.length}語です。`}
+function exportWords(){let blob=new Blob([JSON.stringify(words,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="deutsch-vokabeln-backup.json";a.click();URL.revokeObjectURL(url)}
+function restoreWords(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(Array.isArray(d)){words=d;save();alert("復元しました");tab("list")}else alert("形式が違います")}catch{alert("読み込めませんでした")}};r.readAsText(f)}
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
